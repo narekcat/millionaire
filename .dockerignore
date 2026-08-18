@@ -1,0 +1,7 @@
+.git
+.env
+config/app.php
+logs/*
+nbproject
+tmp/*
+vendor

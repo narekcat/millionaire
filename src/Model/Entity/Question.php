@@ -27,17 +27,34 @@ class Question extends Entity
      * @var array
      */
     protected $_accessible = [
-        '*' => true,
-        'id' => false,
+        '*' => false,
+        'question' => true,
+        'answers' => true,
+        'right_answer' => true,
     ];
 
     public function answersToString()
     {
-        $this->answers = implode(json_decode($this->answers), '; ');
+        $this->answers = implode('; ', $this->answerOptions());
     }
 
     public function answersToArray()
     {
-        $this->answers = json_decode($this->answers);
+        $this->answers = $this->answerOptions();
+    }
+
+    /**
+     * Return a safe, normalized list of answer choices.
+     *
+     * @return array
+     */
+    public function answerOptions()
+    {
+        if (is_array($this->answers)) {
+            return array_values($this->answers);
+        }
+
+        $answers = json_decode($this->answers, true);
+        return is_array($answers) ? array_values($answers) : [];
     }
 }

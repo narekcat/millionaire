@@ -79,6 +79,29 @@ try {
     exit($e->getMessage() . "\n");
 }
 
+// Environment values override legacy local literals without exposing them in Git.
+$environmentOverrides = [
+    'DB_HOST' => 'Datasources.default.host',
+    'DB_USERNAME' => 'Datasources.default.username',
+    'DB_PASSWORD' => 'Datasources.default.password',
+    'DB_DATABASE' => 'Datasources.default.database',
+    'DB_TEST_HOST' => 'Datasources.test.host',
+    'DB_TEST_USERNAME' => 'Datasources.test.username',
+    'DB_TEST_PASSWORD' => 'Datasources.test.password',
+    'DB_TEST_DATABASE' => 'Datasources.test.database',
+    'SECURITY_SALT' => 'Security.salt',
+];
+foreach ($environmentOverrides as $environmentName => $configurationPath) {
+    $environmentValue = env($environmentName, null);
+    if ($environmentValue !== null) {
+        Configure::write($configurationPath, $environmentValue);
+    }
+}
+$debugValue = env('DEBUG', null);
+if ($debugValue !== null) {
+    Configure::write('debug', filter_var($debugValue, FILTER_VALIDATE_BOOLEAN));
+}
+
 // Load an environment local configuration file.
 // You can use a file like app_local.php to provide local overrides to your
 // shared configuration.

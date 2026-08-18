@@ -1,7 +1,7 @@
 <?php
 namespace App\Test\TestCase\Controller;
 
-use App\Controller\QuestionsController;
+use Cake\ORM\TableRegistry;
 use Cake\TestSuite\IntegrationTestCase;
 
 /**
@@ -17,7 +17,9 @@ class QuestionsControllerTest extends IntegrationTestCase
      */
     public $fixtures = [
         'app.questions',
-        'app.game_questions'
+        'app.game_questions',
+        'app.games',
+        'app.users'
     ];
 
     /**
@@ -27,7 +29,11 @@ class QuestionsControllerTest extends IntegrationTestCase
      */
     public function testIndex()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/questions');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('What is two plus two?');
     }
 
     /**
@@ -37,7 +43,11 @@ class QuestionsControllerTest extends IntegrationTestCase
      */
     public function testView()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/questions/view/1');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('What is two plus two?');
     }
 
     /**
@@ -47,7 +57,36 @@ class QuestionsControllerTest extends IntegrationTestCase
      */
     public function testAdd()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/questions/add');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Add Question');
+    }
+
+    /**
+     * Dynamic answer fields are normalized and persisted as JSON.
+     *
+     * @return void
+     */
+    public function testAddPersistsValidatedAnswers()
+    {
+        $this->loginAdmin();
+        $this->enableCsrfToken();
+        $this->post('/questions/add', [
+            'question' => 'Which planet is known as the Red Planet?',
+            'answers' => ['Earth', 'Mars', 'Jupiter', 'Venus'],
+            'right_answer' => '2',
+        ]);
+
+        $this->assertRedirect('/questions');
+        $question = TableRegistry::get('Questions')
+            ->find()
+            ->where(['question' => 'Which planet is known as the Red Planet?'])
+            ->first();
+        $this->assertNotEmpty($question);
+        $this->assertSame(['Earth', 'Mars', 'Jupiter', 'Venus'], $question->answerOptions());
+        $this->assertSame(2, $question->right_answer);
     }
 
     /**
@@ -57,7 +96,11 @@ class QuestionsControllerTest extends IntegrationTestCase
      */
     public function testEdit()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/questions/edit/1');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('What is two plus two?');
     }
 
     /**
@@ -65,8 +108,45 @@ class QuestionsControllerTest extends IntegrationTestCase
      *
      * @return void
      */
-    public function testDelete()
+    public function testRegularPlayerCannotOpenQuestionBank()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginUser();
+        $this->get('/questions');
+
+        $this->assertRedirect('/');
+    }
+
+    /**
+     * @return void
+     */
+    protected function loginAdmin()
+    {
+        $this->session([
+            'Auth' => [
+                'User' => [
+                    'id' => 1,
+                    'username' => 'test_player',
+                    'email' => 'player@example.com',
+                    'role' => 'admin',
+                ]
+            ]
+        ]);
+    }
+
+    /**
+     * @return void
+     */
+    protected function loginUser()
+    {
+        $this->session([
+            'Auth' => [
+                'User' => [
+                    'id' => 1,
+                    'username' => 'test_player',
+                    'email' => 'player@example.com',
+                    'role' => 'user',
+                ]
+            ]
+        ]);
     }
 }

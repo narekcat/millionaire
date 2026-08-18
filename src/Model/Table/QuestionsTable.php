@@ -50,16 +50,25 @@ class QuestionsTable extends Table
 
         $validator
             ->requirePresence('question', 'create')
-            ->notEmpty('question');
+            ->notEmpty('question')
+            ->add('question', 'length', [
+                'rule' => ['maxLength', 400],
+                'message' => 'Questions cannot be longer than 400 characters.'
+            ]);
 
         $validator
             ->requirePresence('answers', 'create')
-            ->notEmpty('answers');
+            ->notEmpty('answers')
+            ->add('answers', 'length', [
+                'rule' => ['maxLength', 400],
+                'message' => 'The combined answers cannot be longer than 400 characters.'
+            ]);
 
         $validator
             ->integer('right_answer')
             ->requirePresence('right_answer', 'create')
-            ->notEmpty('right_answer');
+            ->notEmpty('right_answer')
+            ->range('right_answer', [1, 4]);
 
         return $validator;
     }

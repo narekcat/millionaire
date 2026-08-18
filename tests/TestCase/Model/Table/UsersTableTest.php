@@ -59,7 +59,9 @@ class UsersTableTest extends TestCase
      */
     public function testInitialize()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->assertSame('users', $this->Users->table());
+        $this->assertSame('id', $this->Users->primaryKey());
+        $this->assertTrue($this->Users->associations()->has('Games'));
     }
 
     /**
@@ -69,7 +71,19 @@ class UsersTableTest extends TestCase
      */
     public function testValidationDefault()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $invalid = $this->Users->newEntity([
+            'username' => '',
+            'email' => 'not-an-email',
+            'password' => 'short',
+            'role' => 'owner',
+        ], [
+            'accessibleFields' => ['role' => true]
+        ]);
+
+        $this->assertArrayHasKey('username', $invalid->errors());
+        $this->assertArrayHasKey('email', $invalid->errors());
+        $this->assertArrayHasKey('password', $invalid->errors());
+        $this->assertArrayHasKey('role', $invalid->errors());
     }
 
     /**
@@ -79,6 +93,16 @@ class UsersTableTest extends TestCase
      */
     public function testBuildRules()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $duplicate = $this->Users->newEntity([
+            'username' => 'test_player',
+            'email' => 'unique@example.com',
+            'password' => 'valid fixture password',
+            'role' => 'user',
+        ], [
+            'accessibleFields' => ['role' => true]
+        ]);
+
+        $this->assertFalse($this->Users->save($duplicate));
+        $this->assertArrayHasKey('username', $duplicate->errors());
     }
 }

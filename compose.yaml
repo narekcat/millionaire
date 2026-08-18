@@ -1,0 +1,38 @@
+services:
+  database:
+    image: mysql:5.7@sha256:4bc6bc963e6d8443453676cae56536f4b8156d78bae03c0145cbe47c2aad73bb
+    environment:
+      MYSQL_DATABASE: millionaire_db
+      MYSQL_USER: millionaire
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in your environment}
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", 'mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - millionaire_database:/var/lib/mysql
+      - ./config/schema/tables.sql:/docker-entrypoint-initdb.d/001-tables.sql:ro
+
+  app:
+    build:
+      context: .
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DEBUG: "false"
+      SECURITY_SALT: ${SECURITY_SALT:?Set SECURITY_SALT in your environment}
+      DB_HOST: database
+      DB_USERNAME: millionaire
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment}
+      DB_DATABASE: millionaire_db
+    ports:
+      - "127.0.0.1:8765:8765"
+
+volumes:
+  millionaire_database:

@@ -54,6 +54,31 @@ class GameQuestionsTable extends Table
             ->integer('id')
             ->allowEmpty('id', 'create');
 
+        $validator
+            ->integer('game_id')
+            ->requirePresence('game_id', 'create')
+            ->notEmpty('game_id');
+
+        $validator
+            ->integer('question_id')
+            ->requirePresence('question_id', 'create')
+            ->notEmpty('question_id');
+
+        $validator
+            ->integer('position')
+            ->requirePresence('position', 'create')
+            ->notEmpty('position')
+            ->range('position', [1, 15]);
+
+        $validator
+            ->integer('selected_answer')
+            ->allowEmpty('selected_answer')
+            ->range('selected_answer', [1, 4]);
+
+        $validator
+            ->boolean('is_correct')
+            ->allowEmpty('is_correct');
+
         return $validator;
     }
 

@@ -1,38 +1,31 @@
-<!-- <nav class="large-3 medium-4 columns" id="actions-sidebar">
-    <ul class="side-nav">
-        <li class="heading"><?= __('Actions') ?></li>
-        <li><?= $this->Html->link(__('New Question'), ['action' => 'add']) ?></li>
-        <li><?= $this->Html->link(__('List Game Questions'), ['controller' => 'GameQuestions', 'action' => 'index']) ?></li>
-        <li><?= $this->Html->link(__('New Game Question'), ['controller' => 'GameQuestions', 'action' => 'add']) ?></li>
-    </ul>
-</nav> -->
 <div class="questions index large-9 medium-8 columns content">
-    <h3><?= __('Questions') ?></h3>
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow"><?= __('Administration') ?></p>
+            <h2><?= __('Question Bank') ?></h2>
+        </div>
+        <?= $this->Html->link(__('Add Question'), ['action' => 'add'], ['class' => 'button']) ?>
+    </div>
+
     <table cellpadding="0" cellspacing="0">
         <thead>
             <tr>
-                <th><?= $this->Paginator->sort('id') ?></th>
                 <th><?= $this->Paginator->sort('question') ?></th>
-                <th><?= $this->Paginator->sort('answers') ?></th>
-                <th><?= $this->Paginator->sort('right_answer') ?></th>
-                <th><?= $this->Paginator->sort('created') ?></th>
-                <th><?= $this->Paginator->sort('modified') ?></th>
+                <th><?= __('Answers') ?></th>
+                <th><?= $this->Paginator->sort('right_answer', __('Correct #')) ?></th>
                 <th class="actions"><?= __('Actions') ?></th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($questions as $question): ?>
             <tr>
-                <td><?= $this->Number->format($question->id) ?></td>
                 <td><?= h($question->question) ?></td>
                 <td><?= h($question->answers) ?></td>
                 <td><?= $this->Number->format($question->right_answer) ?></td>
-                <td><?= h($question->created) ?></td>
-                <td><?= h($question->modified) ?></td>
                 <td class="actions">
                     <?= $this->Html->link(__('View'), ['action' => 'view', $question->id]) ?>
                     <?= $this->Html->link(__('Edit'), ['action' => 'edit', $question->id]) ?>
-                    <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $question->id], ['confirm' => __('Are you sure you want to delete # {0}?', $question->id)]) ?>
+                    <?= $this->Form->postLink(__('Delete'), ['action' => 'delete', $question->id], ['confirm' => __('Delete this question? Existing game history may depend on it.')]) ?>
                 </td>
             </tr>
             <?php endforeach; ?>

@@ -59,7 +59,9 @@ class QuestionsTableTest extends TestCase
      */
     public function testInitialize()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->assertSame('questions', $this->Questions->table());
+        $this->assertSame('id', $this->Questions->primaryKey());
+        $this->assertTrue($this->Questions->associations()->has('GameQuestions'));
     }
 
     /**
@@ -69,6 +71,14 @@ class QuestionsTableTest extends TestCase
      */
     public function testValidationDefault()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $invalid = $this->Questions->newEntity([
+            'question' => '',
+            'answers' => '',
+            'right_answer' => 5,
+        ]);
+
+        $this->assertArrayHasKey('question', $invalid->errors());
+        $this->assertArrayHasKey('answers', $invalid->errors());
+        $this->assertArrayHasKey('right_answer', $invalid->errors());
     }
 }

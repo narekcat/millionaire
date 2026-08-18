@@ -20,7 +20,6 @@ class UsersController extends AppController
         $users = $this->paginate($this->Users);
 
         $this->set(compact('users'));
-        $this->set('_serialize', ['users']);
     }
 
     /**
@@ -37,7 +36,6 @@ class UsersController extends AppController
         ]);
 
         $this->set('user', $user);
-        $this->set('_serialize', ['user']);
     }
 
     /**
@@ -48,22 +46,31 @@ class UsersController extends AppController
     public function add()
     {
         $user = $this->Users->newEntity();
+        $isFirstUser = $this->Users->find()->count() === 0;
         if ($this->request->is('post')) {
             $data = $this->request->data;
-            if ($data['password'] == $data['confirm_password']) {
+            if (!empty($data['password']) &&
+                isset($data['confirm_password']) &&
+                $data['password'] === $data['confirm_password']) {
                 unset($data['confirm_password']);
-                $user = $this->Users->patchEntity($user, $data);
+                $data['role'] = $isFirstUser ? 'admin' : 'user';
+                $user = $this->Users->patchEntity($user, $data, [
+                    'accessibleFields' => ['role' => true]
+                ]);
                 if ($this->Users->save($user)) {
-                    $this->Flash->success(__('The user has been saved.'));
+                    $message = $isFirstUser ?
+                        __('Your administrator account has been created.') :
+                        __('Your account has been created.');
+                    $this->Flash->success($message);
                     return $this->redirect(['action' => 'login']);
                 } else {
                     $this->Flash->error(__('The user could not be saved. Please, try again.'));
                 }
+            } else {
+                $this->Flash->error(__('The password confirmation does not match.'));
             }
-
         }
-        $this->set(compact('user'));
-        $this->set('_serialize', ['user']);
+        $this->set(compact('user', 'isFirstUser'));
     }
 
     /**
@@ -79,7 +86,23 @@ class UsersController extends AppController
             'contain' => []
         ]);
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $user = $this->Users->patchEntity($user, $this->request->data);
+            $data = [
+                'username' => isset($this->request->data['username']) ? $this->request->data['username'] : '',
+                'email' => isset($this->request->data['email']) ? $this->request->data['email'] : '',
+            ];
+            if (!empty($this->request->data['password'])) {
+                $data['password'] = $this->request->data['password'];
+            }
+            $user = $this->Users->patchEntity($user, $data);
+            if (isset($this->request->data['role']) &&
+                in_array($this->request->data['role'], ['user', 'admin'])) {
+                if ((int)$user->id === (int)$this->Auth->user('id') &&
+                    $this->request->data['role'] !== 'admin') {
+                    $this->Flash->error(__('You cannot remove your own administrator role.'));
+                } else {
+                    $user->role = $this->request->data['role'];
+                }
+            }
             if ($this->Users->save($user)) {
                 $this->Flash->success(__('The user has been saved.'));
                 return $this->redirect(['action' => 'index']);
@@ -88,7 +111,6 @@ class UsersController extends AppController
             }
         }
         $this->set(compact('user'));
-        $this->set('_serialize', ['user']);
     }
 
     /**
@@ -101,6 +123,10 @@ class UsersController extends AppController
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
+        if ((int)$id === (int)$this->Auth->user('id')) {
+            $this->Flash->error(__('You cannot delete the account you are currently using.'));
+            return $this->redirect(['action' => 'index']);
+        }
         $user = $this->Users->get($id);
         if ($this->Users->delete($user)) {
             $this->Flash->success(__('The user has been deleted.'));
@@ -125,12 +151,22 @@ class UsersController extends AppController
     public function initialize()
     {
         parent::initialize();
-        $this->Auth->allow(['logout', 'add']);
+        $this->Auth->allow(['login', 'add']);
     }
 
     public function logout()
     {
+        $this->request->allowMethod(['post']);
         $this->Flash->success('You are now logged out.');
         return $this->redirect($this->Auth->logout());
+    }
+
+    public function isAuthorized($user)
+    {
+        if ($user['role'] === 'admin') {
+            return true;
+        }
+
+        return parent::isAuthorized($user);
     }
 }

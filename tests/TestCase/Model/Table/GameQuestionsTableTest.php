@@ -61,7 +61,10 @@ class GameQuestionsTableTest extends TestCase
      */
     public function testInitialize()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->assertSame('game_questions', $this->GameQuestions->table());
+        $this->assertSame('id', $this->GameQuestions->primaryKey());
+        $this->assertTrue($this->GameQuestions->associations()->has('Games'));
+        $this->assertTrue($this->GameQuestions->associations()->has('Questions'));
     }
 
     /**
@@ -71,7 +74,24 @@ class GameQuestionsTableTest extends TestCase
      */
     public function testValidationDefault()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $invalid = $this->GameQuestions->newEntity([
+            'game_id' => 'game',
+            'question_id' => 'question',
+            'position' => 'first',
+            'selected_answer' => 0,
+        ], [
+            'accessibleFields' => [
+                'game_id' => true,
+                'question_id' => true,
+                'position' => true,
+                'selected_answer' => true,
+            ]
+        ]);
+
+        $this->assertArrayHasKey('game_id', $invalid->errors());
+        $this->assertArrayHasKey('question_id', $invalid->errors());
+        $this->assertArrayHasKey('position', $invalid->errors());
+        $this->assertArrayHasKey('selected_answer', $invalid->errors());
     }
 
     /**
@@ -81,6 +101,19 @@ class GameQuestionsTableTest extends TestCase
      */
     public function testBuildRules()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $assignment = $this->GameQuestions->newEntity([
+            'game_id' => 999,
+            'question_id' => 1,
+            'position' => 1,
+        ], [
+            'accessibleFields' => [
+                'game_id' => true,
+                'question_id' => true,
+                'position' => true,
+            ]
+        ]);
+
+        $this->assertFalse($this->GameQuestions->save($assignment));
+        $this->assertArrayHasKey('game_id', $assignment->errors());
     }
 }

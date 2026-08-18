@@ -60,7 +60,10 @@ class GamesTableTest extends TestCase
      */
     public function testInitialize()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->assertSame('games', $this->Games->table());
+        $this->assertSame('id', $this->Games->primaryKey());
+        $this->assertTrue($this->Games->associations()->has('Users'));
+        $this->assertTrue($this->Games->associations()->has('GameQuestions'));
     }
 
     /**
@@ -70,7 +73,20 @@ class GamesTableTest extends TestCase
      */
     public function testValidationDefault()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $invalid = $this->Games->newEntity([
+            'name' => '',
+            'status' => 'unknown',
+            'score' => 20,
+        ], [
+            'accessibleFields' => [
+                'status' => true,
+                'score' => true,
+            ]
+        ]);
+
+        $this->assertArrayHasKey('name', $invalid->errors());
+        $this->assertArrayHasKey('status', $invalid->errors());
+        $this->assertArrayHasKey('score', $invalid->errors());
     }
 
     /**
@@ -80,6 +96,20 @@ class GamesTableTest extends TestCase
      */
     public function testBuildRules()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $game = $this->Games->newEntity([
+            'user_id' => 999,
+            'name' => 'Invalid owner',
+            'status' => 'in_progress',
+            'score' => 0,
+        ], [
+            'accessibleFields' => [
+                'user_id' => true,
+                'status' => true,
+                'score' => true,
+            ]
+        ]);
+
+        $this->assertFalse($this->Games->save($game));
+        $this->assertArrayHasKey('user_id', $game->errors());
     }
 }

@@ -10,6 +10,10 @@ use Cake\ORM\Entity;
  * @property int $game_id
  * @property \App\Model\Entity\Game $game
  * @property int $question_id
+ * @property int $position
+ * @property int|null $selected_answer
+ * @property bool|null $is_correct
+ * @property \Cake\I18n\Time|null $answered
  * @property \App\Model\Entity\Question $question
  * @property \Cake\I18n\Time $created
  * @property \Cake\I18n\Time $modified
@@ -27,7 +31,6 @@ class GameQuestion extends Entity
      * @var array
      */
     protected $_accessible = [
-        '*' => true,
-        'id' => false,
+        '*' => false,
     ];
 }

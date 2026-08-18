@@ -1,63 +1,48 @@
-<!-- <nav class="large-3 medium-4 columns" id="actions-sidebar">
-    <ul class="side-nav">
-        <li class="heading"><?= __('Actions') ?></li>
-        <li><?= $this->Html->link(__('Edit Game'), ['action' => 'edit', $game->id]) ?> </li>
-        <li><?= $this->Form->postLink(__('Delete Game'), ['action' => 'delete', $game->id], ['confirm' => __('Are you sure you want to delete # {0}?', $game->id)]) ?> </li>
-        <li><?= $this->Html->link(__('List Games'), ['action' => 'index']) ?> </li>
-        <li><?= $this->Html->link(__('New Game'), ['action' => 'add']) ?> </li>
-        <li><?= $this->Html->link(__('List Users'), ['controller' => 'Users', 'action' => 'index']) ?> </li>
-        <li><?= $this->Html->link(__('New User'), ['controller' => 'Users', 'action' => 'add']) ?> </li>
-        <li><?= $this->Html->link(__('List Game Questions'), ['controller' => 'GameQuestions', 'action' => 'index']) ?> </li>
-        <li><?= $this->Html->link(__('New Game Question'), ['controller' => 'GameQuestions', 'action' => 'add']) ?> </li>
-    </ul>
-</nav> -->
 <div class="games view large-9 medium-8 columns content">
-    <h3><?= h($game->id) ?></h3>
-    <table class="vertical-table">
-        <tr>
-            <th><?= __('User') ?></th>
-            <td><?= $game->has('user') ? $this->Html->link($game->user->id, ['controller' => 'Users', 'action' => 'view', $game->user->id]) : '' ?></td>
-        </tr>
-        <tr>
-            <th><?= __('Id') ?></th>
-            <td><?= $this->Number->format($game->id) ?></td>
-        </tr>
-        <tr>
-            <th><?= __('Created') ?></th>
-            <td><?= h($game->created) ?></td>
-        </tr>
-        <tr>
-            <th><?= __('Modified') ?></th>
-            <td><?= h($game->modified) ?></td>
-        </tr>
-    </table>
-    <div class="related">
-        <h4><?= __('Related Game Questions') ?></h4>
-        <?php if (!empty($game->game_questions)): ?>
-        <table cellpadding="0" cellspacing="0">
-            <tr>
-                <th><?= __('Id') ?></th>
-                <th><?= __('Game Id') ?></th>
-                <th><?= __('Question Id') ?></th>
-                <th><?= __('Created') ?></th>
-                <th><?= __('Modified') ?></th>
-                <th class="actions"><?= __('Actions') ?></th>
-            </tr>
-            <?php foreach ($game->game_questions as $gameQuestions): ?>
-            <tr>
-                <td><?= h($gameQuestions->id) ?></td>
-                <td><?= h($gameQuestions->game_id) ?></td>
-                <td><?= h($gameQuestions->question_id) ?></td>
-                <td><?= h($gameQuestions->created) ?></td>
-                <td><?= h($gameQuestions->modified) ?></td>
-                <td class="actions">
-                    <?= $this->Html->link(__('View'), ['controller' => 'GameQuestions', 'action' => 'view', $gameQuestions->id]) ?>
-                    <?= $this->Html->link(__('Edit'), ['controller' => 'GameQuestions', 'action' => 'edit', $gameQuestions->id]) ?>
-                    <?= $this->Form->postLink(__('Delete'), ['controller' => 'GameQuestions', 'action' => 'delete', $gameQuestions->id], ['confirm' => __('Are you sure you want to delete # {0}?', $gameQuestions->id)]) ?>
-                </td>
-            </tr>
-            <?php endforeach; ?>
-        </table>
+    <div class="result-card result-<?= h($game->status) ?>">
+        <p class="eyebrow"><?= __('Game result') ?></p>
+        <h2><?= h($game->name) ?></h2>
+        <?php if ($game->status === 'won'): ?>
+            <h3><?= __('You won ${0}!', $this->Number->format($game->prizeAmount())) ?></h3>
+        <?php elseif ($game->status === 'lost'): ?>
+            <h3><?= __('Game over') ?></h3>
+        <?php elseif ($game->status === 'abandoned'): ?>
+            <h3><?= __('Game could not be completed') ?></h3>
+        <?php else: ?>
+            <h3><?= __('Game in progress') ?></h3>
+        <?php endif; ?>
+        <div class="result-stats">
+            <div><strong><?= $this->Number->format($game->score) ?></strong><span><?= __('correct answers') ?></span></div>
+            <div><strong>$<?= $this->Number->format($game->prizeAmount()) ?></strong><span><?= __('prize') ?></span></div>
+        </div>
+        <?php if ($game->status === 'in_progress'): ?>
+            <?= $this->Html->link(__('Continue Game'), ['action' => 'play', $game->id], ['class' => 'button']) ?>
+        <?php else: ?>
+            <?= $this->Html->link(__('Play Again'), ['action' => 'add'], ['class' => 'button']) ?>
         <?php endif; ?>
     </div>
+
+    <?php if (!empty($game->game_questions)): ?>
+        <h3><?= __('Answer history') ?></h3>
+        <ol class="answer-history">
+            <?php foreach ($game->game_questions as $gameQuestion): ?>
+                <?php
+                    $options = $gameQuestion->question->answerOptions();
+                    $selectedIndex = (int)$gameQuestion->selected_answer - 1;
+                    $correctIndex = (int)$gameQuestion->question->right_answer - 1;
+                ?>
+                <li class="<?= $gameQuestion->is_correct ? 'correct' : ($gameQuestion->selected_answer ? 'incorrect' : 'unanswered') ?>">
+                    <strong><?= h($gameQuestion->question->question) ?></strong>
+                    <?php if ($gameQuestion->selected_answer): ?>
+                        <span><?= __('Your answer: {0}', isset($options[$selectedIndex]) ? h($options[$selectedIndex]) : __('Unknown')) ?></span>
+                    <?php else: ?>
+                        <span><?= __('Not answered') ?></span>
+                    <?php endif; ?>
+                    <?php if (!$gameQuestion->is_correct && isset($options[$correctIndex])): ?>
+                        <span><?= __('Correct answer: {0}', h($options[$correctIndex])) ?></span>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    <?php endif; ?>
 </div>
