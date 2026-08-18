@@ -50,20 +50,33 @@ class UsersTable extends Table
 
         $validator
             ->requirePresence('username', 'create')
-            ->notEmpty('username');
+            ->notEmpty('username')
+            ->add('username', 'length', [
+                'rule' => ['maxLength', 60],
+                'message' => 'Usernames cannot be longer than 60 characters.'
+            ]);
 
         $validator
             ->email('email')
             ->requirePresence('email', 'create')
-            ->notEmpty('email');
+            ->notEmpty('email')
+            ->add('email', 'length', [
+                'rule' => ['maxLength', 60],
+                'message' => 'Email addresses cannot be longer than 60 characters.'
+            ]);
 
         $validator
             ->requirePresence('password', 'create')
-            ->notEmpty('password');
+            ->notEmpty('password')
+            ->add('password', 'length', [
+                'rule' => ['lengthBetween', 8, 72],
+                'message' => 'Passwords must be between 8 and 72 characters.'
+            ]);
 
         $validator
             ->requirePresence('role', 'create')
-            ->notEmpty('role');
+            ->notEmpty('role')
+            ->inList('role', ['user', 'admin']);
 
         return $validator;
     }

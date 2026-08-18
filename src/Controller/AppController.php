@@ -42,6 +42,7 @@ class AppController extends Controller
 
         // $this->loadComponent('RequestHandler');
         $this->loadComponent('Flash');
+        $this->loadComponent('Csrf');
         $this->loadComponent('Auth', [
             'authorize' => 'Controller',
             'authenticate' => [
@@ -56,10 +57,12 @@ class AppController extends Controller
                 'controller' => 'Users',
                 'action' => 'login',
             ],
-            'unauthorizedRedirect' => $this->referer(),
+            'unauthorizedRedirect' => [
+                'controller' => 'Games',
+                'action' => 'index',
+            ],
         ]);
 
-        $this->Auth->allow(['display']);
     }
 
     /**
@@ -70,13 +73,11 @@ class AppController extends Controller
      */
     public function beforeRender(Event $event)
     {
-        if (!array_key_exists('_serialize', $this->viewVars) &&
-            in_array($this->response->type(), ['application/json', 'application/xml'])) {
-            $this->set('_serialize', true);
-        }
         $this->set('isLoggedIn', false);
+        $this->set('isAdmin', false);
         if ($this->Auth->user()) {
             $this->set('isLoggedIn', true);
+            $this->set('isAdmin', $this->Auth->user('role') === 'admin');
         }
     }
 

@@ -12,6 +12,9 @@ use Cake\ORM\Entity;
  * @property \Cake\I18n\Time $created
  * @property \Cake\I18n\Time $modified
  * @property string $name
+ * @property string $status
+ * @property int $score
+ * @property \Cake\I18n\Time $completed
  * @property \App\Model\Entity\GameQuestion[] $game_questions
  */
 class Game extends Entity
@@ -27,7 +30,37 @@ class Game extends Entity
      * @var array
      */
     protected $_accessible = [
-        '*' => true,
-        'id' => false,
+        '*' => false,
+        'name' => true,
     ];
+
+    /**
+     * Return the prize represented by the current score.
+     *
+     * @return int
+     */
+    public function prizeAmount()
+    {
+        $prizes = [
+            0,
+            100,
+            200,
+            300,
+            500,
+            1000,
+            2000,
+            4000,
+            8000,
+            16000,
+            32000,
+            64000,
+            125000,
+            250000,
+            500000,
+            1000000,
+        ];
+
+        $score = (int)$this->score;
+        return isset($prizes[$score]) ? $prizes[$score] : 0;
+    }
 }

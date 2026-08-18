@@ -1,7 +1,7 @@
 <?php
 namespace App\Test\TestCase\Controller;
 
-use App\Controller\UsersController;
+use Cake\ORM\TableRegistry;
 use Cake\TestSuite\IntegrationTestCase;
 
 /**
@@ -27,7 +27,12 @@ class UsersControllerTest extends IntegrationTestCase
      */
     public function testIndex()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/users');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('test_player');
+        $this->assertResponseNotContains('Lorem ipsum dolor sit amet');
     }
 
     /**
@@ -37,7 +42,12 @@ class UsersControllerTest extends IntegrationTestCase
      */
     public function testView()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/users/view/1');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('player@example.com');
+        $this->assertResponseNotContains('Lorem ipsum dolor sit amet');
     }
 
     /**
@@ -47,7 +57,36 @@ class UsersControllerTest extends IntegrationTestCase
      */
     public function testAdd()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->get('/users/add');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('Register');
+    }
+
+    /**
+     * Registration ignores submitted roles and hashes the password.
+     *
+     * @return void
+     */
+    public function testAddCreatesRegularUser()
+    {
+        $this->enableCsrfToken();
+        $this->post('/users/add', [
+            'username' => 'new_player',
+            'email' => 'new@example.com',
+            'password' => 'strong-password',
+            'confirm_password' => 'strong-password',
+            'role' => 'admin',
+        ]);
+
+        $this->assertRedirect('/users/login');
+        $user = TableRegistry::get('Users')
+            ->find()
+            ->where(['email' => 'new@example.com'])
+            ->first();
+        $this->assertNotEmpty($user);
+        $this->assertSame('user', $user->role);
+        $this->assertNotSame('strong-password', $user->password);
     }
 
     /**
@@ -57,7 +96,11 @@ class UsersControllerTest extends IntegrationTestCase
      */
     public function testEdit()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->loginAdmin();
+        $this->get('/users/edit/1');
+
+        $this->assertResponseOk();
+        $this->assertResponseContains('player@example.com');
     }
 
     /**
@@ -65,8 +108,27 @@ class UsersControllerTest extends IntegrationTestCase
      *
      * @return void
      */
-    public function testDelete()
+    public function testLoginPageIsPublic()
     {
-        $this->markTestIncomplete('Not implemented yet.');
+        $this->get('/users/login');
+
+        $this->assertResponseOk();
+    }
+
+    /**
+     * @return void
+     */
+    protected function loginAdmin()
+    {
+        $this->session([
+            'Auth' => [
+                'User' => [
+                    'id' => 1,
+                    'username' => 'test_player',
+                    'email' => 'player@example.com',
+                    'role' => 'admin',
+                ]
+            ]
+        ]);
     }
 }

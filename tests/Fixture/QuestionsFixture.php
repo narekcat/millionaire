@@ -41,9 +41,9 @@ class QuestionsFixture extends TestFixture
     public $records = [
         [
             'id' => 1,
-            'question' => 'Lorem ipsum dolor sit amet',
-            'answers' => 'Lorem ipsum dolor sit amet',
-            'right_answer' => 1,
+            'question' => 'What is two plus two?',
+            'answers' => '["3","4","5","6"]',
+            'right_answer' => 2,
             'created' => '2016-04-06 10:21:56',
             'modified' => '2016-04-06 10:21:56'
         ],

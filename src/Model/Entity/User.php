@@ -28,8 +28,10 @@ class User extends Entity
      * @var array
      */
     protected $_accessible = [
-        '*' => true,
-        'id' => false,
+        '*' => false,
+        'username' => true,
+        'email' => true,
+        'password' => true,
     ];
 
     /**

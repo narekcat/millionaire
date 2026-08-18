@@ -22,7 +22,6 @@ class QuestionsController extends AppController
             $question->answersToString();
         });
         $this->set(compact('questions'));
-        $this->set('_serialize', ['questions']);
     }
 
     /**
@@ -39,7 +38,6 @@ class QuestionsController extends AppController
         ]);
 
         $this->set('question', $question);
-        $this->set('_serialize', ['question']);
     }
 
     /**
@@ -51,18 +49,21 @@ class QuestionsController extends AppController
     {
         $question = $this->Questions->newEntity();
         if ($this->request->is('post')) {
-            $data = $this->request->data;
-            $data['answers'] = json_encode($data['answers']);
-            $question = $this->Questions->patchEntity($question, $data);
-            if ($this->Questions->save($question)) {
-                $this->Flash->success(__('The question has been saved.'));
-                return $this->redirect(['action' => 'index']);
-            } else {
+            $prepared = $this->prepareQuestionData($this->request->data);
+            $question = $this->Questions->patchEntity($question, $prepared['data']);
+            if ($prepared['valid']) {
+                if ($this->Questions->save($question)) {
+                    $this->Flash->success(__('The question has been saved.'));
+                    return $this->redirect(['action' => 'index']);
+                }
+                $question->answers = $prepared['answers'];
                 $this->Flash->error(__('The question could not be saved. Please, try again.'));
+            } else {
+                $question->answers = $prepared['answers'];
+                $this->Flash->error($prepared['message']);
             }
         }
         $this->set(compact('question'));
-        $this->set('_serialize', ['question']);
     }
 
     /**
@@ -80,18 +81,21 @@ class QuestionsController extends AppController
         $question->answersToArray();
         // debug($question);
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $data = $this->request->data;
-            $data['answers'] = json_encode($data['answers']);
-            $question = $this->Questions->patchEntity($question, $data);
-            if ($this->Questions->save($question)) {
-                $this->Flash->success(__('The question has been saved.'));
-                return $this->redirect(['action' => 'index']);
-            } else {
+            $prepared = $this->prepareQuestionData($this->request->data);
+            $question = $this->Questions->patchEntity($question, $prepared['data']);
+            if ($prepared['valid']) {
+                if ($this->Questions->save($question)) {
+                    $this->Flash->success(__('The question has been saved.'));
+                    return $this->redirect(['action' => 'index']);
+                }
+                $question->answers = $prepared['answers'];
                 $this->Flash->error(__('The question could not be saved. Please, try again.'));
+            } else {
+                $question->answers = $prepared['answers'];
+                $this->Flash->error($prepared['message']);
             }
         }
         $this->set(compact('question'));
-        $this->set('_serialize', ['question']);
     }
 
     /**
@@ -115,10 +119,48 @@ class QuestionsController extends AppController
 
     public function isAuthorized($user)
     {
-        $action = $this->request->params['action'];
-        if (in_array($action, ['index', 'add', 'edit', 'delete'])) {
+        if ($user['role'] === 'admin') {
             return true;
         }
+
         return parent::isAuthorized($user);
+    }
+
+    /**
+     * Normalize and validate the answer fields submitted by the dynamic form.
+     * Correct answers are stored as a one-based answer number.
+     *
+     * @param array $data Request data.
+     * @return array
+     */
+    protected function prepareQuestionData(array $data)
+    {
+        $answers = [];
+        if (!empty($data['answers']) && is_array($data['answers'])) {
+            foreach ($data['answers'] as $answer) {
+                $answer = trim($answer);
+                if ($answer !== '') {
+                    $answers[] = $answer;
+                }
+            }
+        }
+
+        $rightAnswer = isset($data['right_answer']) ? (int)$data['right_answer'] : 0;
+        $encodedAnswers = json_encode($answers);
+        $valid = count($answers) >= 2 &&
+            count($answers) <= 4 &&
+            $rightAnswer >= 1 &&
+            $rightAnswer <= count($answers) &&
+            strlen($encodedAnswers) <= 400;
+
+        $data['answers'] = $encodedAnswers;
+        $data['right_answer'] = $rightAnswer;
+
+        return [
+            'data' => $data,
+            'answers' => $answers,
+            'valid' => $valid,
+            'message' => __('Enter two to four short answers and select a valid correct answer number.'),
+        ];
     }
 }

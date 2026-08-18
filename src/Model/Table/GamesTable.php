@@ -37,7 +37,10 @@ class GamesTable extends Table
             'joinType' => 'INNER'
         ]);
         $this->hasMany('GameQuestions', [
-            'foreignKey' => 'game_id'
+            'foreignKey' => 'game_id',
+            'dependent' => true,
+            'cascadeCallbacks' => true,
+            'sort' => ['GameQuestions.position' => 'ASC']
         ]);
     }
 
@@ -54,8 +57,25 @@ class GamesTable extends Table
             ->allowEmpty('id', 'create');
 
         $validator
+            ->integer('user_id')
+            ->requirePresence('user_id', 'create')
+            ->notEmpty('user_id');
+
+        $validator
             ->requirePresence('name', 'create')
-            ->notEmpty('name');
+            ->notEmpty('name')
+            ->add('name', 'length', [
+                'rule' => ['maxLength', 100],
+                'message' => 'Game names cannot be longer than 100 characters.'
+            ]);
+
+        $validator
+            ->requirePresence('status', 'create')
+            ->inList('status', ['in_progress', 'won', 'lost', 'abandoned']);
+
+        $validator
+            ->integer('score')
+            ->range('score', [0, 15]);
 
         return $validator;
     }

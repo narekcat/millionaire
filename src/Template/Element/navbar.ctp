@@ -3,10 +3,11 @@
         <li class="heading"><?= __('Actions') ?></li>
         <li><?= $this->Html->link(__('New Game'), ['controller' => 'Games', 'action' => 'add']) ?></li>
         <li><?= $this->Html->link(__('List Games'), ['controller' => 'Games', 'action' => 'index']) ?></li>
-        <!-- <li><?= $this->Html->link(__('List Users'), ['controller' => 'Users', 'action' => 'index']) ?></li> -->
-        <!-- <li><?= $this->Html->link(__('New User'), ['controller' => 'Users', 'action' => 'add']) ?></li> -->
-        <li><?= $this->Html->link(__('New Game Question'), ['controller' => 'Questions', 'action' => 'add']) ?></li>
-        <li><?= $this->Html->link(__('List Game Questions'), ['controller' => 'Questions', 'action' => 'index']) ?></li>
-        <li><?= $isLoggedIn ? $this->Html->link(__('Log Out'), ['controller' => 'Users', 'action' => 'logout']) : '' ?></li>
+        <?php if ($isAdmin): ?>
+            <li><?= $this->Html->link(__('New Question'), ['controller' => 'Questions', 'action' => 'add']) ?></li>
+            <li><?= $this->Html->link(__('Question Bank'), ['controller' => 'Questions', 'action' => 'index']) ?></li>
+            <li><?= $this->Html->link(__('Users'), ['controller' => 'Users', 'action' => 'index']) ?></li>
+        <?php endif; ?>
+        <li><?= $this->Form->postLink(__('Log Out'), ['controller' => 'Users', 'action' => 'logout']) ?></li>
     </ul>
 </nav>
